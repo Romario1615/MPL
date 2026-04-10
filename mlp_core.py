@@ -80,6 +80,7 @@ def build_model(hidden_units: int, seed: int | None = 42) -> MLPBundle:
     if hidden_units < 1:
         raise ValueError("hidden_units must be at least 1.")
 
+    # warm_start permite continuar el entrenamiento una época a la vez y reflejar avance en la UI.
     regressor = MLPRegressor(
         hidden_layer_sizes=(hidden_units, hidden_units),
         activation="relu",
@@ -129,6 +130,7 @@ def train_model(
 ) -> dict[str, list[float]]:
     X_fit, z_fit, X_val, z_val = _split_training_data(X_train, z_train, validation_split, model.seed)
 
+    # Escalamos entradas y salidas por separado para estabilizar la optimización de la MLP.
     model.feature_scaler.fit(X_fit)
     model.target_scaler.fit(z_fit)
 
@@ -145,6 +147,7 @@ def train_model(
             warnings.simplefilter("ignore", ConvergenceWarning)
             model.regressor.fit(X_fit_scaled, z_fit_scaled)
 
+        # Las pérdidas se calculan en la escala original para que sean interpretables por el usuario.
         train_pred = predict_batch(model, X_fit)
         val_pred = predict_batch(model, X_val)
 
