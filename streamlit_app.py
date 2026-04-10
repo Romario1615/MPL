@@ -9,7 +9,6 @@ import pandas as pd
 import streamlit as st
 from matplotlib.lines import Line2D
 from mpl_toolkits.mplot3d import Axes3D  # noqa: F401
-from tensorflow.keras.callbacks import Callback
 
 from mlp_core import build_model, evaluate_model, generate_dataset, predict_batch, predict_point, train_model
 
@@ -207,37 +206,6 @@ def format_prediction_rows(rows):
     return frame[["x", "y", "z_real", "z_predicha", "error_pct"]]
 
 
-class StreamlitTrainingCallback(Callback):
-    def __init__(self, total_epochs, progress_bar, status_placeholder, chart_placeholder):
-        super().__init__()
-        self.total_epochs = total_epochs
-        self.progress_bar = progress_bar
-        self.status_placeholder = status_placeholder
-        self.chart_placeholder = chart_placeholder
-        self.history_data = {"loss": [], "val_loss": []}
-
-    def on_epoch_end(self, epoch, logs=None):
-        logs = logs or {}
-        loss = float(logs.get("loss", 0.0))
-        val_loss = float(logs.get("val_loss", 0.0))
-        self.history_data["loss"].append(loss)
-        self.history_data["val_loss"].append(val_loss)
-
-        current_epoch = epoch + 1
-        progress_value = int((current_epoch / self.total_epochs) * 100)
-        self.progress_bar.progress(
-            progress_value,
-            text=f"Epoca {current_epoch}/{self.total_epochs} | loss={loss:.4f} | val_loss={val_loss:.4f}",
-        )
-        self.status_placeholder.caption("Entrenando la red neuronal...")
-
-        refresh_every = max(1, self.total_epochs // 20)
-        if current_epoch % refresh_every == 0 or current_epoch == self.total_epochs:
-            fig = create_loss_figure(self.history_data)
-            self.chart_placeholder.pyplot(fig, use_container_width=True)
-            plt.close(fig)
-
-
 def add_manual_prediction(x_value: float, y_value: float) -> None:
     result = predict_point(st.session_state.model, x_value, y_value)
     st.session_state.prediction_rows.append(
@@ -279,8 +247,8 @@ def sidebar_controls():
     with st.sidebar:
         st.header("Configuracion")
         grid_size = st.slider("Malla n x n", min_value=10, max_value=30, value=16)
-        hidden_units = st.slider("Neuronas por capa oculta", min_value=4, max_value=128, value=16)
-        epochs = st.slider("Epocas", min_value=50, max_value=1000, value=400, step=50)
+        hidden_units = st.slider("Neuronas por capa oculta", min_value=4, max_value=128, value=32)
+        epochs = st.slider("Epocas", min_value=50, max_value=800, value=250, step=25)
         batch_size = st.select_slider(
             "Batch size",
             options=[8, 16, 24, 32, 48, 64, 96, 128],
@@ -321,8 +289,8 @@ def render_overview():
         <div class="hero">
             <h1>Red neuronal MLP para z = x^2 + y^2</h1>
             <p>
-                Version web lista para desplegar. Genera datos, entrena la red y comparte
-                un link publico con cualquier persona.
+                Version web desplegable sin TensorFlow, compatible con el Python actual
+                de Streamlit Community Cloud.
             </p>
         </div>
         """,
@@ -380,27 +348,33 @@ def main():
         progress_bar = st.progress(0, text="Preparando entrenamiento...")
         status_placeholder = st.empty()
         chart_placeholder = st.empty()
-        callback = StreamlitTrainingCallback(
-            total_epochs=controls["epochs"],
-            progress_bar=progress_bar,
-            status_placeholder=status_placeholder,
-            chart_placeholder=chart_placeholder,
-        )
+        def on_epoch(epoch, loss, val_loss, history):
+            progress_value = int((epoch / controls["epochs"]) * 100)
+            progress_bar.progress(
+                progress_value,
+                text=f"Epoca {epoch}/{controls['epochs']} | loss={loss:.4f} | val_loss={val_loss:.4f}",
+            )
+            status_placeholder.caption("Entrenando la red neuronal...")
+
+            refresh_every = max(1, controls["epochs"] // 20)
+            if epoch % refresh_every == 0 or epoch == controls["epochs"]:
+                fig = create_loss_figure(history)
+                chart_placeholder.pyplot(fig, use_container_width=True)
+                plt.close(fig)
 
         with st.spinner("Entrenando el modelo..."):
             model = build_model(controls["hidden_units"], seed=controls["seed"])
-            train_model(
+            history = train_model(
                 model=model,
                 X_train=dataset.X_train,
                 z_train=dataset.z_train,
                 epochs=controls["epochs"],
                 batch_size=controls["batch_size"],
-                callbacks=[callback],
-                verbose=0,
+                on_epoch=on_epoch,
             )
 
         st.session_state.model = model
-        st.session_state.history = callback.history_data
+        st.session_state.history = history
         st.session_state.metrics = evaluate_model(model, dataset.X_test, dataset.z_test)
         st.session_state.status_text = (
             f"Modelo entrenado con {controls['hidden_units']} neuronas por capa, "

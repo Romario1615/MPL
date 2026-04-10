@@ -29,27 +29,17 @@ La forma mas simple es Streamlit Community Cloud.
 3. Entra a `https://share.streamlit.io/`.
 4. Crea una app nueva y conecta tu repositorio.
 5. Selecciona como archivo principal `streamlit_app.py`.
-6. En "Advanced settings", selecciona Python `3.13` o `3.12`.
+6. En "Advanced settings", puedes dejar la version por defecto o elegir una version estable como Python `3.13`.
 7. Despliega la app.
 8. Streamlit te generara una URL del tipo `https://tu-app.streamlit.app`.
-9. Si despliegas con otra version de Python por error, elimina la app y vuelve a desplegarla con `3.13` o `3.12`.
+9. Si haces cambios en el repo, Streamlit redeploya automaticamente despues del push.
 10. Si quieres que cualquier persona entre sin invitacion, deja el repo publico o cambia la app a publica desde "App settings" -> "Sharing".
 
-## Si Streamlit Cloud falla por la version de Python
+## Compatibilidad con Streamlit Cloud
 
-Si en los logs aparece algo como `Python 3.14.x` y un error de `No matching distribution found for tensorflow-cpu`, el problema es el entorno de despliegue, no la app.
+La version web ya no depende de TensorFlow. Usa `scikit-learn`, que publica ruedas para Python `3.14`, asi que es mas compatible con el entorno actual de Streamlit Cloud.
 
-En ese caso:
-
-1. Elimina la app fallida en Streamlit Community Cloud.
-2. Vuelve a crearla desde el mismo repo.
-3. En `Advanced settings`, selecciona Python `3.13` o `3.12`.
-4. Despliega otra vez.
-
-Motivo:
-
-- `tensorflow-cpu==2.21.0` tiene wheels para Python `3.10`, `3.11`, `3.12` y `3.13`.
-- Tu app no va a instalar TensorFlow correctamente si Streamlit la levanta con Python `3.14`.
+Si Streamlit te asigna Python `3.14.x`, esta version del proyecto deberia instalar sin ese problema de dependencias.
 
 ## Recomendaciones para que funcione mejor en la nube
 
