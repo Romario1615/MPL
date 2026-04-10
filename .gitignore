@@ -1,0 +1,9 @@
+venv/
+.venv/
+__pycache__/
+*.py[cod]
+*.keras
+*.h5
+.streamlit/secrets.toml
+.DS_Store
+
