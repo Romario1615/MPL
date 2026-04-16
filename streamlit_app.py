@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import html as _html
+
 import matplotlib
 
 matplotlib.use("Agg")
@@ -203,10 +205,10 @@ def init_state() -> None:
 
 def html_metric_card(label: str, value: str, note: str, tone: str) -> str:
     return f"""
-    <div class="metric-card tone-{tone}">
-        <div class="metric-label">{label}</div>
-        <div class="metric-value">{value}</div>
-        <div class="metric-note">{note}</div>
+    <div class="metric-card tone-{_html.escape(tone)}">
+        <div class="metric-label">{_html.escape(label)}</div>
+        <div class="metric-value">{_html.escape(value)}</div>
+        <div class="metric-note">{_html.escape(note)}</div>
     </div>
     """
 
@@ -214,8 +216,8 @@ def html_metric_card(label: str, value: str, note: str, tone: str) -> str:
 def html_text_card(title: str, body: str) -> str:
     return f"""
     <div class="card">
-        <h3>{title}</h3>
-        <p>{body}</p>
+        <h3>{_html.escape(title)}</h3>
+        <p>{_html.escape(body)}</p>
     </div>
     """
 
@@ -469,7 +471,7 @@ def load_test_predictions(limit: int = 10) -> None:
 
 def build_training_interpretation(history, metrics) -> str:
     if history is None or metrics is None:
-        return "<p><strong>Interpretación pendiente:</strong> primero genera datos y entrena el modelo.</p>"
+        return "<p><strong>Interpretaci\u00f3n pendiente:</strong> primero genera datos y entrena el modelo.</p>"
 
     train_final = history["loss"][-1]
     val_final = history["val_loss"][-1]
@@ -477,32 +479,42 @@ def build_training_interpretation(history, metrics) -> str:
     quality, tone = model_quality(metrics)
 
     if gap < 8 and metrics["mae"] < 4:
-        reading = "La red generaliza bien: la validación acompaña al entrenamiento sin separarse demasiado."
+        reading = "La red generaliza bien: la validaci\u00f3n acompa\u00f1a al entrenamiento sin separarse demasiado."
     elif gap < 18:
-        reading = "El comportamiento es razonable, aunque todavía hay margen para afinar hiperparámetros."
+        reading = "El comportamiento es razonable, aunque todav\u00eda hay margen para afinar hiperpar\u00e1metros."
     else:
-        reading = "Se percibe una brecha clara entre entrenamiento y validación; conviene revisar capacidad del modelo o cantidad de datos."
+        reading = "Se percibe una brecha clara entre entrenamiento y validaci\u00f3n; conviene revisar capacidad del modelo o cantidad de datos."
 
     tone_text = {"green": "verde", "gold": "amarillo", "red": "rojo", "blue": "azul"}[tone]
+    safe_quality = _html.escape(quality)
+    safe_tone_text = _html.escape(tone_text)
+    safe_reading = _html.escape(reading)
+    safe_mse = _html.escape(f"{metrics['mse']:.2f}")
+    safe_mae = _html.escape(f"{metrics['mae']:.2f}")
     return (
-        f"<p><strong>Estado del modelo:</strong> {quality} (lectura {tone_text}).</p>"
-        f"<p><strong>Qué significan las curvas:</strong> {reading}</p>"
-        f"<p><strong>MSE:</strong> {metrics['mse']:.2f} y <strong>MAE:</strong> {metrics['mae']:.2f}. "
-        "Mientras más bajos sean, más cerca está la predicción de la superficie real.</p>"
+        f"<p><strong>Estado del modelo:</strong> {safe_quality} (lectura {safe_tone_text}).</p>"
+        f"<p><strong>Qu\u00e9 significan las curvas:</strong> {safe_reading}</p>"
+        f"<p><strong>MSE:</strong> {safe_mse} y <strong>MAE:</strong> {safe_mae}. "
+        "Mientras m\u00e1s bajos sean, m\u00e1s cerca est\u00e1 la predicci\u00f3n de la superficie real.</p>"
     )
 
 
 def build_prediction_interpretation(last_prediction) -> str:
     if last_prediction is None:
-        return "<p><strong>Predicción manual:</strong> ingresa un par (x, y) para contrastar la salida de la red con el valor real.</p>"
+        return "<p><strong>Predicci\u00f3n manual:</strong> ingresa un par (x, y) para contrastar la salida de la red con el valor real.</p>"
 
     quality, tone = prediction_quality(last_prediction["error_pct"])
     tone_text = {"green": "excelente", "gold": "aceptable", "red": "mejorable"}[tone]
+    safe_quality = _html.escape(quality.lower())
+    safe_pred = _html.escape(f"{last_prediction['z_predicha']:.2f}")
+    safe_real = _html.escape(f"{last_prediction['z_real']:.2f}")
+    safe_error = _html.escape(f"{last_prediction['error_pct']:.2f}")
+    safe_tone = _html.escape(tone_text)
     return (
-        f"<p><strong>Lectura del resultado:</strong> calidad {quality.lower()}.</p>"
-        f"<p>La red estimó <strong>{last_prediction['z_predicha']:.2f}</strong> frente al valor real "
-        f"<strong>{last_prediction['z_real']:.2f}</strong>, con un error de "
-        f"<strong>{last_prediction['error_pct']:.2f}%</strong>. Esto cae en el rango {tone_text}.</p>"
+        f"<p><strong>Lectura del resultado:</strong> calidad {safe_quality}.</p>"
+        f"<p>La red estim\u00f3 <strong>{safe_pred}</strong> frente al valor real "
+        f"<strong>{safe_real}</strong>, con un error de "
+        f"<strong>{safe_error}%</strong>. Esto cae en el rango {safe_tone}.</p>"
     )
 
 
@@ -541,6 +553,7 @@ def sidebar_controls():
 
 def render_overview(dataset, metrics, history) -> None:
     quality, _ = model_quality(metrics)
+    safe_quality = _html.escape(quality)
     st.markdown(
         f"""
         <div class="hero">
@@ -554,7 +567,7 @@ def render_overview(dataset, metrics, history) -> None:
                 <span class="pill">Entrada: pares (x, y)</span>
                 <span class="pill">Objetivo: regresión no lineal</span>
                 <span class="pill">Backend web: Streamlit + scikit-learn</span>
-                <span class="pill">Estado actual: {quality}</span>
+                <span class="pill">Estado actual: {safe_quality}</span>
             </div>
         </div>
         """,
@@ -647,10 +660,10 @@ def render_predictions_tab() -> None:
     form_col, insight_col = st.columns([1.1, 0.9], gap="large")
     with form_col:
         with st.form("prediction_form", clear_on_submit=False):
-            st.markdown("### Predicción manual")
-            x_value = st.number_input("Valor de x", value=3.0, step=0.5)
-            y_value = st.number_input("Valor de y", value=4.0, step=0.5)
-            submit_prediction = st.form_submit_button("Calcular predicción")
+            st.markdown("### Predicci\u00f3n manual")
+            x_value = st.number_input("Valor de x", value=3.0, step=0.5, min_value=-100.0, max_value=100.0)
+            y_value = st.number_input("Valor de y", value=4.0, step=0.5, min_value=-100.0, max_value=100.0)
+            submit_prediction = st.form_submit_button("Calcular predicci\u00f3n")
         if submit_prediction:
             add_manual_prediction(x_value, y_value)
         if st.button("Cargar 10 ejemplos del set de prueba", use_container_width=True):
