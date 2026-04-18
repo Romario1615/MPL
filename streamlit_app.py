@@ -101,59 +101,111 @@ def inject_styles() -> None:
             background: rgba(15, 27, 45, 0.9);
             font-size: 0.84rem;
         }
-        .card {
-            background: linear-gradient(180deg, #101c2f 0%, #0c1626 100%);
+        /* ── Metric cards ── */
+        .metric-card {
+            background: linear-gradient(160deg, #0f1c30 0%, #0b1524 100%);
             border: 1px solid #23344d;
-            border-radius: 18px;
-            padding: 1rem 1.05rem;
-            height: 100%;
+            border-left: 4px solid #54a3ff;
+            border-radius: 14px;
+            padding: 1.05rem 1.15rem 0.95rem 1.1rem;
+            min-height: 128px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            gap: 0.25rem;
         }
-        .card h3 {
-            margin: 0 0 0.25rem 0;
+        .metric-card.tone-blue  { border-left-color: #54a3ff; }
+        .metric-card.tone-cyan  { border-left-color: #3bd3c2; }
+        .metric-card.tone-gold  { border-left-color: #f6b94e; }
+        .metric-card.tone-green { border-left-color: #42c97d; }
+        .metric-card.tone-red   { border-left-color: #ff6b6b; }
+        .mc-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+        }
+        .mc-icon {
+            font-size: 1.45rem;
+            opacity: 0.65;
+            line-height: 1;
+        }
+        .metric-label {
+            color: #91a2ba;
+            font-size: 0.78rem;
+            text-transform: uppercase;
+            letter-spacing: 0.09em;
+            font-weight: 600;
+        }
+        .metric-value {
             color: #edf4ff;
-            font-size: 1rem;
+            font-size: 2.05rem;
+            font-weight: 700;
+            line-height: 1;
+            margin: 0.15rem 0;
+        }
+        .metric-note {
+            color: #91a2ba;
+            font-size: 0.82rem;
+            line-height: 1.4;
+        }
+        .tone-blue  .metric-value { color: #54a3ff; }
+        .tone-cyan  .metric-value { color: #3bd3c2; }
+        .tone-gold  .metric-value { color: #f6b94e; }
+        .tone-green .metric-value { color: #42c97d; }
+        .tone-red   .metric-value { color: #ff6b6b; }
+
+        /* ── Step / info cards ── */
+        .card {
+            background: linear-gradient(160deg, #0f1c30 0%, #0b1524 100%);
+            border: 1px solid #23344d;
+            border-radius: 16px;
+            padding: 1.2rem 1.15rem 1.1rem 1.15rem;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            gap: 0.55rem;
+        }
+        .card-header {
+            display: flex;
+            align-items: center;
+            gap: 0.7rem;
+        }
+        .step-badge {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 0.85rem;
+            background: linear-gradient(135deg, rgba(84,163,255,0.18), rgba(59,211,194,0.12));
+            border: 1px solid rgba(84,163,255,0.35);
+            color: #54a3ff;
+        }
+        .card-title {
+            color: #edf4ff;
+            font-size: 0.97rem;
+            font-weight: 700;
+            line-height: 1.2;
         }
         .card p {
             margin: 0;
             color: #b8c7da;
-            font-size: 0.92rem;
-            line-height: 1.45;
-        }
-        .metric-card {
-            background: linear-gradient(180deg, #101c2f 0%, #0d1727 100%);
-            border: 1px solid #23344d;
-            border-radius: 18px;
-            padding: 1rem 1.05rem;
-            min-height: 132px;
-        }
-        .metric-label {
-            color: #91a2ba;
-            font-size: 0.84rem;
-            text-transform: uppercase;
-            letter-spacing: 0.08em;
-        }
-        .metric-value {
-            color: #edf4ff;
-            font-size: 2rem;
-            font-weight: 700;
-            line-height: 1.1;
-            margin: 0.3rem 0;
-        }
-        .metric-note {
-            color: #b8c7da;
             font-size: 0.9rem;
-            line-height: 1.4;
+            line-height: 1.52;
         }
-        .tone-blue .metric-value { color: #54a3ff; }
-        .tone-cyan .metric-value { color: #3bd3c2; }
-        .tone-gold .metric-value { color: #f6b94e; }
-        .tone-green .metric-value { color: #42c97d; }
-        .tone-red .metric-value { color: #ff6b6b; }
         .section-title {
             color: #edf4ff;
             font-size: 1.05rem;
             font-weight: 700;
-            margin: 0.15rem 0 0.8rem 0;
+            margin: 0.4rem 0 0.75rem 0;
+        }
+        .section-subtitle {
+            color: #91a2ba;
+            font-size: 0.88rem;
+            margin: -0.4rem 0 0.85rem 0;
         }
         .interp {
             background: linear-gradient(180deg, rgba(84,163,255,0.10), rgba(59,211,194,0.05));
@@ -201,20 +253,28 @@ def init_state() -> None:
         st.session_state.setdefault(key, value)
 
 
-def html_metric_card(label: str, value: str, note: str, tone: str) -> str:
+def html_metric_card(label: str, value: str, note: str, tone: str, icon: str = "") -> str:
     return f"""
     <div class="metric-card tone-{tone}">
-        <div class="metric-label">{label}</div>
+        <div class="mc-header">
+            <span class="metric-label">{label}</span>
+            <span class="mc-icon">{icon}</span>
+        </div>
         <div class="metric-value">{value}</div>
         <div class="metric-note">{note}</div>
     </div>
     """
 
 
-def html_text_card(title: str, body: str) -> str:
+def html_text_card(title: str, body: str, step: str = "", icon: str = "") -> str:
+    badge = f'<div class="step-badge">{step}</div>' if step else ""
+    prefix = f"{icon}&nbsp;" if icon else ""
     return f"""
     <div class="card">
-        <h3>{title}</h3>
+        <div class="card-header">
+            {badge}
+            <div class="card-title">{prefix}{title}</div>
+        </div>
         <p>{body}</p>
     </div>
     """
@@ -229,10 +289,10 @@ def render_metric_deck(dataset, metrics, history) -> None:
         best_val = f"{min(history['val_loss']):.2f}"
 
     col1, col2, col3, col4 = st.columns(4, gap="medium")
-    col1.markdown(html_metric_card("Muestras", total_points, "Total de pares (x, y) generados para entrenar y evaluar.", "blue"), unsafe_allow_html=True)
-    col2.markdown(html_metric_card("MSE", mse_value, "Error cuadrático medio en el set de prueba.", "cyan"), unsafe_allow_html=True)
-    col3.markdown(html_metric_card("MAE", mae_value, "Desviación promedio absoluta entre valor real y predicho.", "gold"), unsafe_allow_html=True)
-    col4.markdown(html_metric_card("Mejor Val.", best_val, "Mejor pérdida observada en validación durante el entrenamiento.", "green"), unsafe_allow_html=True)
+    col1.markdown(html_metric_card("Muestras totales", total_points, "Pares (x, y) generados para entrenar y evaluar la red.", "blue", "🗂️"), unsafe_allow_html=True)
+    col2.markdown(html_metric_card("MSE — prueba", mse_value, "Error cuadrático medio. Penaliza más los errores grandes.", "cyan", "📉"), unsafe_allow_html=True)
+    col3.markdown(html_metric_card("MAE — prueba", mae_value, "Desviación absoluta promedio entre valor real y predicho.", "gold", "📏"), unsafe_allow_html=True)
+    col4.markdown(html_metric_card("Mejor val. loss", best_val, "Menor pérdida de validación alcanzada durante el entrenamiento.", "green", "⭐"), unsafe_allow_html=True)
 
 
 def prediction_quality(error_pct: float) -> tuple[str, str]:
@@ -564,10 +624,24 @@ def render_overview(dataset, metrics, history) -> None:
 
 
 def render_project_explanation() -> None:
+    st.markdown('<div class="section-title">¿Cómo funciona este laboratorio?</div>', unsafe_allow_html=True)
+    st.markdown('<div class="section-subtitle">Tres pasos del flujo completo de aprendizaje supervisado</div>', unsafe_allow_html=True)
     col1, col2, col3 = st.columns(3, gap="medium")
-    col1.markdown(html_text_card("1. Qué hace el proyecto", "Construye un conjunto de datos sintético con puntos uniformes en el plano y aprende a estimar la altura z para cada par (x, y)."), unsafe_allow_html=True)
-    col2.markdown(html_text_card("2. Cómo entrena la red", "La MLP ajusta sus pesos para reducir el error cuadrático medio y luego se evalúa con datos no vistos durante el entrenamiento."), unsafe_allow_html=True)
-    col3.markdown(html_text_card("3. Cómo leer los resultados", "Las curvas muestran aprendizaje, la comparación real vs. predicho revela precisión y las predicciones manuales validan casos concretos."), unsafe_allow_html=True)
+    col1.markdown(html_text_card(
+        "Generación de datos",
+        "Construye una malla uniforme de pares (x, y) en el plano y calcula la altura z = x² + y² para cada punto. El 80 % se usa para entrenar y el 20 % para evaluar.",
+        step="1", icon="🗺️",
+    ), unsafe_allow_html=True)
+    col2.markdown(html_text_card(
+        "Entrenamiento de la MLP",
+        "La red ajusta sus pesos capa por capa para minimizar el error cuadrático medio. El optimizador Adam actualiza los parámetros en cada batch hasta completar las épocas.",
+        step="2", icon="⚙️",
+    ), unsafe_allow_html=True)
+    col3.markdown(html_text_card(
+        "Evaluación y predicción",
+        "Las curvas de pérdida revelan el aprendizaje, la comparación 3D muestra la precisión espacial y las predicciones manuales permiten validar casos puntuales.",
+        step="3", icon="📊",
+    ), unsafe_allow_html=True)
 
 
 def render_data_tab(dataset) -> None:
@@ -741,8 +815,10 @@ def main() -> None:
         analysis_frame = build_analysis_frame(dataset, st.session_state.model)
 
     render_overview(dataset, metrics, history)
+    st.markdown("<div style='margin-top:0.5rem'></div>", unsafe_allow_html=True)
     render_project_explanation()
-    tabs = st.tabs(["Superficie", "Aprendizaje", "Evaluación", "Predicciones"])
+    st.markdown("<div style='margin-top:0.6rem'></div>", unsafe_allow_html=True)
+    tabs = st.tabs(["📊  Superficie", "📉  Aprendizaje", "🔍  Evaluación", "🎯  Predicciones"])
     with tabs[0]:
         render_data_tab(dataset)
     with tabs[1]:
